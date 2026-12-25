@@ -1,8 +1,10 @@
 server {
-  server_name ${WFC_DOMAIN};
-  listen 80;
+    server_name ${WFC_DOMAIN};
 
-  location / {
-      proxy_pass http://wfc_web:8080/;
-  }
+    listen 8080;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_pass http://wfc_web:8080/;
+    }
 }

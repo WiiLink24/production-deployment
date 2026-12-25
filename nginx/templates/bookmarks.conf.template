@@ -1,11 +1,10 @@
 server {
-  server_name wii-links.nintendo-europe.com rs.nintendo.com ms.nintendo-europe.com wiirecommend.nintendo.com.au wii.nintendo.co.jp;
-  listen 80;
-  listen [::]:80;
-  client_max_body_size 500M;
+    server_name wii-links.nintendo-europe.com rs.nintendo.com ms.nintendo-europe.com wiirecommend.nintendo.com.au wii.nintendo.co.jp;
 
-  location / {
-    proxy_set_header Host bookmarks.wiilink.ca;
-    proxy_pass http://bookmarks.wiilink.ca;
-  }
+    include /etc/nginx/snippets/http.conf;
+
+    location / {
+        proxy_set_header Host bookmarks.wiilink.ca;
+        proxy_pass http://bookmarks.wiilink.ca;
+    }
 }

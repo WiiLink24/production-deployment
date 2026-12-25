@@ -1,13 +1,13 @@
 server {
-  server_name conntest.nintendowifi.net;
-  listen 80;
-  listen [::]:80;
+    server_name conntest.nintendowifi.net;
+    listen 80;
+    listen [::]:80;
 
-  root /var/www/static/conntest;
-  index index.html;
+    root /var/www/static/conntest;
+    index index.html;
 
-  location / {
+    location / {
         add_header X-Organization "Nintendo";
         try_files /index.html =200;
-  }
+    }
 }

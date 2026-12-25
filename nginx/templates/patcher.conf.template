@@ -1,10 +1,10 @@
 server {
-  server_name ${PATCHER_DOMAIN};
-  listen 80;
-  listen [::]:80;
+    server_name ${PATCHER_DOMAIN};
+  
+    listen 8080;
 
-  root /var/www/patcher;
+    root /var/www/patcher;
 
-  location / {
-  }
+    location / {
+    }
 }

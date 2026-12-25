@@ -8,8 +8,8 @@ map $request_uri $region_code {
 
 server {
     server_name nwcs.wapp.wii.com;
-    listen 80;
-    listen [::]:80;
+    
+    include /etc/nginx/snippets/http.conf;
 
     location / {
         proxy_pass http://nwcs.wapp.wii.com;

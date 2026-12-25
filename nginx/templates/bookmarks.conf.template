@@ -3,8 +3,5 @@ server {
 
     include /etc/nginx/snippets/http.conf;
 
-    location / {
-        proxy_set_header Host bookmarks.wiilink.ca;
-        proxy_pass http://bookmarks.wiilink.ca;
-    }
+    return 301 http://bookmarks.wiilink.ca;
 }

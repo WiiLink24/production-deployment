@@ -1,30 +1,25 @@
 server {
-  server_name ${DOMINOS_DOMAIN};
-  listen 80;
-  listen [::]:80;
-  listen 443 ssl;
-  listen [::]:443 ssl;
-  client_max_body_size 500M;
+    server_name ${DOMINOS_DOMAIN};
 
-  ssl_certificate     /var/www/certs/dominos/server.pem;
-  ssl_certificate_key /var/www/certs/dominos/server.key;
-  ssl_protocols       TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
-  ssl_ciphers         ALL:@SECLEVEL=0;
+    include /etc/nginx/snippets/http.conf;
+    include /etc/nginx/snippets/https.conf;
 
-  location / {
-    proxy_set_header Host $host;
-    proxy_pass http://wireguard_client:9003/;
-  }
+    ssl_certificate     /var/www/certs/dominos/server.pem;
+    ssl_certificate_key /var/www/certs/dominos/server.key;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_pass http://wireguard_client:9003/;
+    }
 }
 
 server {
-  server_name ${DOMINOS_TRACKER_DOMAIN};
-  listen 80;
-  listen [::]:80;
-  client_max_body_size 500M;
+    server_name ${DOMINOS_TRACKER_DOMAIN};
 
-  location / {
-    proxy_set_header Host $host;
-    proxy_pass http://wireguard_client:5000/;
-  }
+    include /etc/nginx/snippets/http.conf;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_pass http://wireguard_client:5000/;
+    }
 }

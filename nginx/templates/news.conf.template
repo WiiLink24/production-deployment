@@ -1,6 +1,8 @@
 server {
-    listen 80;
     server_name ${NEWS_DOMAIN};
+
+    include /etc/nginx/snippets/http.conf;
+
     root /var/www/news;
 
     location / {
@@ -63,8 +65,9 @@ server {
 }
 
 server {
-    listen 80;
     server_name news.wii.rc24.xyz news.wii.riiconnect24.com;
+
+    include /etc/nginx/snippets/http.conf;
 
     location / {
         return 410;

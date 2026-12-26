@@ -59,126 +59,118 @@ map $request_uri $language_code {
 }
 
 map $request_uri $end_value {
-   "~(?<v>[^/?]+)(?=/?(?:$|\?))" $v; 
+    "~(?<v>[^/?]+)(?=/?(?:$|\?))" $v; 
 }
 
 server {
-  server_name ${NC_ADMIN_DOMAIN};
-  listen 80;
-  client_max_body_size 500M;
+    server_name ${NC_ADMIN_DOMAIN};
 
-  location / {
-    proxy_pass http://nc_web:5000/;
-  }
-}
+    include /etc/nginx/snippets/http.conf;
 
+    client_max_body_size 500M;
 
-server {
-  server_name ${NC_BANNER_DOMAIN};
-
-  location ~ /6/(.*)/(.*)/csdata.bn {
-    alias /var/www/nc-assets/csdata/$country_code/$language_code/csdata.bin;
-  }
-
-  location ~ /6/(.*)/(.*)/csdata.LZ {
-    alias /var/www/nc-assets/csdata/$country_code/$language_code/csdata.bin;
-  }
-
-  location ~ /3/(.*)/(.*)/wc24data.LZ {
-    alias /var/www/nc-assets/lists/$country_code/$language_code/wc24data.LZ;
-  }
+    location / {
+        proxy_pass http://nc_web:5000/;
+    }
 }
 
 server {
- server_name entu.wii.rc24.xyz;
+    server_name ${NC_BANNER_DOMAIN} entu.wii.rc24.xyz;
 
-  location ~ /6/(.*)/(.*)/csdata.bn {
-    alias /var/www/nc-assets/csdata/$country_code/$language_code/csdata.bin;
-  }
+    include /etc/nginx/snippets/http.conf;
 
-  location ~ /6/(.*)/(.*)/csdata.LZ {
-    alias /var/www/nc-assets/csdata/$country_code/$language_code/csdata.bin;
-  }
+    location ~ /6/(.*)/(.*)/csdata.bn {
+        alias /var/www/nc-assets/csdata/$country_code/$language_code/csdata.bin;
+    }
+
+    location ~ /6/(.*)/(.*)/csdata.LZ {
+        alias /var/www/nc-assets/csdata/$country_code/$language_code/csdata.bin;
+    }
+
+    location ~ /3/(.*)/(.*)/wc24data.LZ {
+        alias /var/www/nc-assets/lists/$country_code/$language_code/wc24data.LZ;
+    }
 }
 
-
 server {
-  server_name nc.veeand.me dol.${NC_SERVER_BASE_DOMAIN} conf.${NC_SERVER_BASE_DOMAIN} post.${NC_SERVER_BASE_DOMAIN} entuc.wii.rc24.xyz entus.wii.rc24.xyz entup.wii.rc24.xyz;
+    server_name nc.veeand.me dol.${NC_SERVER_BASE_DOMAIN} conf.${NC_SERVER_BASE_DOMAIN} post.${NC_SERVER_BASE_DOMAIN} entuc.wii.rc24.xyz entus.wii.rc24.xyz entup.wii.rc24.xyz;
 
-  location /6/cgi-bin/config.cgi {
-    proxy_pass http://nc_web:5000/6/cgi-bin/config.cgi;
-  }
+    include /etc/nginx/snippets/http.conf;
 
-  location /3/cgi-bin/config.cgi {
-    proxy_pass http://nc_web:5000/6/cgi-bin/config.cgi;
-  }
+    location /6/cgi-bin/config.cgi {
+        proxy_pass http://nc_web:5000/6/cgi-bin/config.cgi;
+    }
 
-  location /3/cgi-bin/accomplishment.cgi {
-    return 503;
-  }
+    location /3/cgi-bin/config.cgi {
+        proxy_pass http://nc_web:5000/6/cgi-bin/config.cgi;
+    }
 
-  location /6/cgi-bin/bookmark.cgi {
-    proxy_pass http://nc_web:5000/6/cgi-bin/bookmark.cgi;
-  }
+    location /3/cgi-bin/accomplishment.cgi {
+        return 503;
+    }
 
-  location /6/cgi-bin/getreview.cgi {
-    proxy_pass http://nc_web:5000/6/cgi-bin/getreview.cgi;
-  }
+    location /6/cgi-bin/bookmark.cgi {
+        proxy_pass http://nc_web:5000/6/cgi-bin/bookmark.cgi;
+    }
 
-  location /6/cgi-bin/delreview.cgi {
-    proxy_pass http://nc_web:5000/6/cgi-bin/delreview.cgi;
-  }
+    location /6/cgi-bin/getreview.cgi {
+        proxy_pass http://nc_web:5000/6/cgi-bin/getreview.cgi;
+    }
 
-  location /6/cgi-bin/review.cgi {
-    proxy_pass http://nc_web:5000/6/cgi-bin/review.cgi;
-  }
+    location /6/cgi-bin/delreview.cgi {
+        proxy_pass http://nc_web:5000/6/cgi-bin/delreview.cgi;
+    }
 
-  location /6/cgi-bin/accomplishment.cgi {
-    proxy_pass http://nc_web:5000/6/cgi-bin/accomplishment.cgi;
-  }
+    location /6/cgi-bin/review.cgi {
+        proxy_pass http://nc_web:5000/6/cgi-bin/review.cgi;
+    }
 
-  location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/soft/(\w+)/(\w+)/(.*info) {
-    alias /var/www/nc-assets/infos/$country_code/$language_code/$end_value; 
-  }
+    location /6/cgi-bin/accomplishment.cgi {
+        proxy_pass http://nc_web:5000/6/cgi-bin/accomplishment.cgi;
+    }
 
-  location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/list/(.*)/(.*)/434968891.LZ {
-    alias /var/www/nc-assets/lists/$country_code/$language_code/dllist.bin;
-  }
+    location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/soft/(\w+)/(\w+)/(.*info) {
+        alias /var/www/nc-assets/infos/$country_code/$language_code/$end_value; 
+    }
 
-  location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/thumbnail/(.*)/(.*)/434968891-001.thumb {
-    alias /var/www/nc-assets/thumbnail.bin;
-  }
+    location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/list/(.*)/(.*)/434968891.LZ {
+        alias /var/www/nc-assets/lists/$country_code/$language_code/dllist.bin;
+    }
 
-  location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/system/(.*)/(.*)/1.bin {
-    alias /var/www/nc-assets/demos/recommend.bin;
-  }
+    location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/thumbnail/(.*)/(.*)/434968891-001.thumb {
+        alias /var/www/nc-assets/thumbnail.bin;
+    }
 
-  location ~ /f/248/(.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/system/(.*)/(.*)/testmovie-(h|l)\.mo {
-    alias /var/www/nc-assets/videos/1.mo;
-  }
+    location ~ /f/248/(?:.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/system/(.*)/(.*)/1.bin {
+        alias /var/www/nc-assets/demos/recommend.bin;
+    }
 
-  location ~ /f/248/(.*)/1h/entesm.wapp.wii.com/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l) {
-	return 200 "";
-#    alias /nc-assets/videos/$4.mo;
-  }
+    location ~ /f/248/(.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/system/(.*)/(.*)/testmovie-(h|l)\.mo {
+        alias /var/www/nc-assets/videos/1.mo;
+    }
 
-  location ~ /f/248/(.*)/1h/entusm.wapp.wii.com/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l) {
-	return 200 "";
-  }
+    location ~ /f/248/(.*)/1h/entesm.wapp.wii.com/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l) {
+	      return 200 "";
+#       alias /nc-assets/videos/$4.mo;
+    }
 
-  location ~ /f/248/(.*)/1h/entjsm.wapp.wii.com/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l) {
-	return 200 "";
-  }
+    location ~ /f/248/(.*)/1h/entusm.wapp.wii.com/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l) {
+	      return 200 "";
+    }
 
-  location ~ /f/248/(.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l)\.mo {
-    alias /var/www/nc-assets/videos/$4.mo;
-  }
+    location ~ /f/248/(.*)/1h/entjsm.wapp.wii.com/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l) {
+	      return 200 "";
+    }
 
-  location ~ /f/248/(.*)/1h/(?:.*)/3/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(.*).3gp {
-    alias /var/www/nc-assets/videos/28.3gp;
-  }
+    location ~ /f/248/(.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(\d+)-(h|l)\.mo {
+        alias /var/www/nc-assets/videos/$4.mo;
+    }
 
-  location ~ /f/248/(.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/dstrial/(.*)/(.*)/(.*) {
-    alias /var/www/nc-assets/demos/$4;
-  }
+    location ~ /f/248/(.*)/1h/(?:.*)/3/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/movie/(.*)/(.*)/(.*).3gp {
+        alias /var/www/nc-assets/videos/28.3gp;
+    }
+
+    location ~ /f/248/(.*)/1h/(?:.*)/6/VHFQ3VjDqKlZDIWAyCY0S38zIoGAoTEqvJjr8OVua0G8UwHqixKklOBAHVw9UaZmTHqOxqSaiDd5bjhSQS6hk6nkYJVdioanD5Lc8mOHkobUkblWf8KxczDUZwY84FIV/dstrial/(.*)/(.*)/(.*) {
+        alias /var/www/nc-assets/demos/$4;
+    }
 }

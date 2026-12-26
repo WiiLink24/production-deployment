@@ -1,136 +1,148 @@
 server {
-  server_name ${ROOM_BASE_DOMAIN};
-  listen 80;
-  listen [::]:80;
-  listen 443 ssl;
-  listen [::]:443 ssl;
-  client_max_body_size 900M;
+    server_name ${ROOM_BASE_DOMAIN};
 
-  ssl_certificate     /var/www/certs/room-server/server.pem;
-  ssl_certificate_key /var/www/certs/room-server/server.key;
-  ssl_protocols       TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;
-  ssl_ciphers         ALL:@SECLEVEL=0;
+    include /etc/nginx/snippets/http.conf;
+    include /etc/nginx/snippets/https.conf;
 
-  location / {
-    proxy_pass http://room_server:5000/;
-  }
+    ssl_certificate     /var/www/certs/room-server/server.pem;
+    ssl_certificate_key /var/www/certs/room-server/server.key;
+
+    client_max_body_size 900M;
+
+    location / {
+        proxy_set_header Host $host;
+        proxy_pass http://room_server:5000/;
+    }
 }
 
 server {
-  server_name url1.${ROOM_BASE_DOMAIN};
+    server_name url1.${ROOM_BASE_DOMAIN};
 
-  location ~ /conf/brtest-(H|L)\.mov {
-    alias /var/www/room-assets/conf/brtest-H.mov;
-  }
+    include /etc/nginx/snippets/http.conf;
+    include /etc/nginx/snippets/https.conf;
 
-  # Ensure room XML is passed to server.
-  location ~ /(urllink|delivery|coupon|picture|enqmov)/(.*).xml {
-    proxy_pass http://room_server:5000/url1/$1/$2.xml;
-  }
+    ssl_certificate     /var/www/certs/room-server/server.pem;
+    ssl_certificate_key /var/www/certs/room-server/server.key;
 
-  # If we're serving a movie, upgrade to high quality.
-  location ~ ^/(urllink|delivery|coupon|picture|enqmov)/(\d+)-(L|H)\.mov {
-    alias /var/www/room-assets/$1/$2-H.mov;
-  }
+    location ~ /conf/brtest-(H|L)\.mov {
+        alias /var/www/room-assets/conf/brtest-H.mov;
+    }
 
-  # Otherwise, serve room assets as-is.
-  location ~ /(urllink|delivery|coupon|picture|enqmov)/(.*) {
-    alias /var/www/room-assets/$1/$2;
-  }
+    # Ensure room XML is passed to server.
+    location ~ /(urllink|delivery|coupon|picture|enqmov)/(.*).xml {
+        proxy_pass http://room_server:5000/url1/$1/$2.xml;
+    }
 
-  location /intro {
-    alias /var/www/room-assets/normal-intro;
-  }
+    # If we're serving a movie, upgrade to high quality.
+    location ~ ^/(urllink|delivery|coupon|picture|enqmov)/(\d+)-(L|H)\.mov {
+        alias /var/www/room-assets/$1/$2-H.mov;
+    }
 
-  location ~ /wall/(.*img) {
-    alias /var/www/room-assets/normal-wall/$1;
-  }
-  
-  location /list/category/img {
-    alias /var/www/room-assets/normal-category;
-  }
+    # Otherwise, serve room assets as-is.
+    location ~ /(urllink|delivery|coupon|picture|enqmov)/(.*) {
+        alias /var/www/room-assets/$1/$2;
+    }
 
-  # We only want to capture movie URLs ending with img or mov.
-  location ~ ^/movie/(.*)/(\d+)\.img {
-    alias /var/www/room-assets/movies/$1/$2.img;
-  }
+    location /intro {
+        alias /var/www/room-assets/normal-intro;
+    }
 
-  location ~ ^/movie/(.*)/(\d+)-(L|H)\.mov {
-    alias /var/www/room-assets/movies/$1/$2-H.mov;
-  }
+    location ~ /wall/(.*img) {
+        alias /var/www/room-assets/normal-wall/$1;
+    }
 
-  location ~ ^/special/(\d+)/img/g1234.img {
-    alias /var/www/room-assets/special/$1/parade_banner.jpg;
-  }
+    location /list/category/img {
+        alias /var/www/room-assets/normal-category;
+    }
 
-  location ~ ^/special/(\d+)/img/(.*(img)) {
-    alias /var/www/room-assets/special/$1/$2;
-  }
+    # We only want to capture movie URLs ending with img or mov.
+    location ~ ^/movie/(.*)/(\d+)\.img {
+        alias /var/www/room-assets/movies/$1/$2.img;
+    }
 
-  location ~ ^/special/(\d+)/mascot.bin {
-    alias /var/www/room-assets/special/$1/mascot.bin;
-  }
+    location ~ ^/movie/(.*)/(\d+)-(L|H)\.mov {
+        alias /var/www/room-assets/movies/$1/$2-H.mov;
+    }
 
-  location /dsmov {
-    alias /var/www/room-assets/dsmov;
-  }
+    location ~ ^/special/(\d+)/img/g1234.img {
+        alias /var/www/room-assets/special/$1/parade_banner.jpg;
+    }
 
-  location /voice {
-    alias /var/www/room-assets/voice;
-  }
+    location ~ ^/special/(\d+)/img/(.*(img)) {
+        alias /var/www/room-assets/special/$1/$2;
+    }
 
-  location / {
-      proxy_pass http://room_server:5000/url1/;
-  }
+    location ~ ^/special/(\d+)/mascot.bin {
+        alias /var/www/room-assets/special/$1/mascot.bin;
+    }
+
+    location /dsmov {
+        alias /var/www/room-assets/dsmov;
+    }
+
+    location /voice {
+        alias /var/www/room-assets/voice;
+    }
+
+    location / {
+        proxy_pass http://room_server:5000/url1/;
+    }
 }
 
 server {
-  server_name url2.${ROOM_BASE_DOMAIN};
+    server_name url2.${ROOM_BASE_DOMAIN};
 
-  location / {
-     proxy_pass http://room_server:5000/url2/;
-     proxy_set_header X-Time-Zone $http_x_time_zone;
-  }
+    include /etc/nginx/snippets/http.conf;
+    include /etc/nginx/snippets/https.conf;
+
+    ssl_certificate     /var/www/certs/room-server/server.pem;
+    ssl_certificate_key /var/www/certs/room-server/server.key;
+
+    location / {
+        proxy_pass http://room_server:5000/url2/;
+        proxy_set_header X-Time-Zone $http_x_time_zone;
+    }
 }
 
 server {
-  server_name url3.${ROOM_BASE_DOMAIN};
+    server_name url3.${ROOM_BASE_DOMAIN};
 
-  location /pay/intro {
-    alias /var/www/room-assets/pay-intro;
-  }
+    location /pay/intro {
+        alias /var/www/room-assets/pay-intro;
+    }
 
-  location ~ /pay/wall/(.*img) {
-    alias /var/www/room-assets/pay-wall/$1;
-  }
+    location ~ /pay/wall/(.*img) {
+        alias /var/www/room-assets/pay-wall/$1;
+    }
 
-  location ~ ^/pay/wall/(.*)-(L|H)\.emo {
-    alias /var/www/room-assets/pay-wall/$1-H.emo;
-  }
+    location ~ ^/pay/wall/(.*)-(L|H)\.emo {
+        alias /var/www/room-assets/pay-wall/$1-H.emo;
+    }
 
-  location /pay/list/category/img {
-    alias /var/www/room-assets/pay-category;
-  }
+    location /pay/list/category/img {
+        alias /var/www/room-assets/pay-category;
+    }
 
-  # We only want to capture movie URLs ending with img or mov.
-  location ~ ^/pay/movie/(.*)/(\d+)/(.*)\.img {
-    alias /var/www/room-assets/pay-movie/$1/$2/$3.img;
-  }
+    # We only want to capture movie URLs ending with img or mov.
+    location ~ ^/pay/movie/(.*)/(\d+)/(.*)\.img {
+        alias /var/www/room-assets/pay-movie/$1/$2/$3.img;
+    }
 
-  location ~ ^/pay/movie/(.*)/(\d+)/(.*)-(L|H)\.smo {
-    alias /var/www/room-assets/pay-movie/$1/$2/$3-H.smo;
-  }
+    location ~ ^/pay/movie/(.*)/(\d+)/(.*)-(L|H)\.smo {
+        alias /var/www/room-assets/pay-movie/$1/$2/$3-H.smo;
+    }
 
-  location / {
-    proxy_pass http://room_server:5000/url3/;
-  }
+    location / {
+        proxy_pass http://room_server:5000/url3/;
+    }
 }
 
 server {
-  server_name shop.${ROOM_BASE_DOMAIN};
-  listen 80;
+    server_name shop.${ROOM_BASE_DOMAIN};
 
-  location / {
-    root /var/www/room-assets/shop;
-  }
+    include /etc/nginx/snippets/http.conf;
+
+    location / {
+      root /var/www/room-assets/shop;
+    }
 }

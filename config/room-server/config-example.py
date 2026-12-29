@@ -31,6 +31,10 @@ url3_cdn_url = ""
 
 ds_rsa_key_path = ""
 
+# Redis configuration
+redis_host = "room_redis"
+redis_password = ""
+
 # OpenID Connect configuration
 oidc_redirect_uri = ""
 oidc_client_secrets_json = {

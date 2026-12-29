@@ -42,17 +42,6 @@ services:
     - ${ACDLC_DLC_PATH}:/var/www/accf
     - ${CERTIFICATES_PATH}:/var/www/certs
 
-  redis:
-    restart: unless-stopped
-    image: redis:latest
-    networks:
-      - redis_access
-    volumes:
-      - redis_data:/data
-    environment:
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-    command: redis-server --requirepass ${REDIS_PASSWORD}
-
   coredns:
     restart: unless-stopped
     image: coredns/coredns
@@ -89,13 +78,26 @@ services:
     depends_on:
       - nginx
       - postgres
+      - room_redis
     networks:
       - internal
       - db_access
+      - room_redis_access
     volumes:
       - ./config/room-server/config.py:/home/server/config.py
       - ./config/eula.txt:/home/server/conf/eula.txt
       - ${ROOM_ASSETS_PATH}:/home/server/assets
+
+  room_redis:
+    restart: unless-stopped
+    image: redis:latest
+    networks:
+      - room_redis_access
+    volumes:
+      - room_redis_data:/data
+    environment:
+      - REDIS_PASSWORD=${ROOM_REDIS_PASSWORD}
+    command: redis-server --requirepass ${REDIS_PASSWORD}
 
 ################################################################################
 #                         Food Channel (Fake ordering)                         #
@@ -125,14 +127,25 @@ services:
     depends_on:
       - nginx
       - postgres
-      - redis
+      - eater_redis
     networks:
       - internal
       - db_access
-      - redis_access
+      - eater_redis_access
     volumes:
       - ./config/eater/config.xml:/app/config.xml
       - /tmp:/tmp
+
+  eater_redis:
+    restart: unless-stopped
+    image: redis:latest
+    networks:
+      - eater_redis_access
+    volumes:
+      - eater_redis_data:/data
+    environment:
+      - REDIS_PASSWORD=${EATER_REDIS_PASSWORD}
+    command: redis-server --requirepass ${REDIS_PASSWORD}
 
 ################################################################################
 #                           Food Channel (Domino's)                            #
@@ -209,14 +222,25 @@ services:
     depends_on:
       - nginx
       - postgres
-      - redis
+      - cmoc_redis
     networks:
       - internal
       - db_access
-      - redis_access
+      - cmoc_redis_access
     volumes:
       - ./config/cmoc-admin/config.xml:/home/server/config.xml
       - ${CMOC_ASSETS_PATH}:/home/server/cmoc-assets
+
+  cmoc_redis:
+    restart: unless-stopped
+    image: redis:latest
+    networks:
+      - cmoc_redis_access
+    volumes:
+      - cmoc_redis_data:/data
+    environment:
+      - REDIS_PASSWORD=${CMOC_REDIS_PASSWORD}
+    command: redis-server --requirepass ${REDIS_PASSWORD}
 
   cmoc_viewer:
     restart: unless-stopped
@@ -495,16 +519,28 @@ services:
     depends_on:
       - nginx
       - postgres
+      - checkout_redis
     networks:
       - internal
       - db_access
-      - redis_access
+      - checkout_redis_access
     volumes:
       - ./config/checkout/config.py:/home/ubuntu/config.py
       - ${CHECKOUT_CACHE_PATH}:/home/ubuntu/cache
       - ${CAM_ORDERS_PATH}:/home/ubuntu/uploads:ro
       - ${CAM_TEMPLATES_PATH}/templates:/home/ubuntu/templates/templates:ro
       - ${CAM_TEMPLATES_PATH}/fonts:/home/ubuntu/templates/fonts:ro
+
+  checkout_redis:
+    restart: unless-stopped
+    image: redis:latest
+    networks:
+      - checkout_redis_access
+    volumes:
+      - checkout_redis_data:/data
+    environment:
+      - REDIS_PASSWORD=${CHECKOUT_REDIS_PASSWORD}
+    command: redis-server --requirepass ${REDIS_PASSWORD}
 
 ####################################################################################
 #                    Animal Crossing: City Folk DLC Generator                      #
@@ -527,10 +563,16 @@ services:
 networks:
   internal:
   db_access:
-  redis_access:
+  room_redis_access:
+  eater_redis_access:
+  cmoc_redis_access:
+  checkout_redis_access:
   monitoring_access:
     external: true
 
 volumes:
   pgdata:
-  redis_data:
+  room_redis_data:
+  eater_redis_data:
+  cmoc_redis_data:
+  checkout_redis_data:

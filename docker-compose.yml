@@ -89,9 +89,11 @@ services:
     depends_on:
       - nginx
       - postgres
+      - redis
     networks:
       - internal
       - db_access
+      - redis_access
     volumes:
       - ./config/room-server/config.py:/home/server/config.py
       - ./config/eula.txt:/home/server/conf/eula.txt

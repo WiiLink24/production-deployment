@@ -509,6 +509,24 @@ services:
       - ${CAM_TEMPLATES_PATH}/fonts:/home/ubuntu/templates/fonts:ro
 
 ####################################################################################
+#                                  Checkout Website                                #
+####################################################################################
+  review:
+    restart: unless-stopped
+    image: ghcr.io/wiilink24/review-web:latest
+    group_add:
+      - ${GID}
+    depends_on:
+      - nginx
+      - postgres
+    networks:
+      - internal
+      - db_access
+    volumes:
+      - ./config/review/config.py:/home/ubuntu/config.py
+      - ${REVIEW_CACHE_PATH}:/home/ubuntu/cache
+
+####################################################################################
 #                    Animal Crossing: City Folk DLC Generator                      #
 ####################################################################################
   acdlc:

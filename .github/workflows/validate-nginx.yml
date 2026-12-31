@@ -33,6 +33,7 @@ jobs:
         127.0.0.1 wfc_web
         127.0.0.1 wii_mail
         127.0.0.1 wus_server
+        127.0.0.1 review
         EOF
     
     - name: Generate SSL certificate
